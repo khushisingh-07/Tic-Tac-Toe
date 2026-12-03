@@ -1,0 +1,315 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: rgb(243, 177, 224);
+    text-align: center;
+    font-weight: bold;
+    color: rgb(239, 82, 15);
+    font-family: Georgia, serif;
+    transition: 0.4s;
+}
+
+main {
+    padding: 15px;
+}
+
+h1 {
+    font-size: 2.5rem;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px;
+}
+
+.controls button,
+#reset,
+#new-btn {
+    padding: 12px 18px;
+    background-color: #191913;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+#server-status {
+    font-size: 0.9rem;
+    margin: 12px;
+    color: #147b39;
+}
+
+/* Player names */
+.players {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 20px;
+}
+
+.players label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.players input {
+    width: 130px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Scoreboard */
+.scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px auto;
+}
+
+.score-card {
+    background-color: #ffffc7;
+    color: #191913;
+    padding: 12px 22px;
+    border-radius: 12px;
+    min-width: 90px;
+    box-shadow: 0 0 10px #0003;
+}
+
+.score-card h3 {
+    font-size: 1rem;
+}
+
+.score-card p {
+    font-size: 1.8rem;
+    margin-top: 5px;
+}
+
+#total-games {
+    color: #191913;
+    margin: 10px;
+}
+
+/* Turn indicator */
+#turn {
+    font-size: 1.5rem;
+    margin: 15px;
+    color: #191913;
+}
+
+/* Game board */
+.container {
+    height: 55vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.game {
+    height: 60vmin;
+    width: 60vmin;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 1vmin;
+}
+
+.box {
+    height: 18vmin;
+    width: 18vmin;
+    border-radius: 1rem;
+    border: none;
+    box-shadow: 0 0 1rem #0005;
+    font-size: 7vmin;
+    font-weight: bold;
+    background-color: #ffffc7;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.box.x-symbol {
+    color: #ef520f;
+}
+
+.box.o-symbol {
+    color: #159fc0;
+}
+
+.box.animate {
+    animation: popIn 0.3s ease;
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.box.winner {
+    background-color: #8df58d;
+    color: #191913;
+    animation: winnerGlow 0.8s infinite alternate;
+}
+
+@keyframes winnerGlow {
+    from {
+        box-shadow: 0 0 10px #00ff00;
+    }
+
+    to {
+        box-shadow: 0 0 25px #00ff00;
+        transform: scale(1.08);
+    }
+}
+
+/* Message */
+.msg-container {
+    min-height: 40vmin;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+#msg {
+    color: #ffffc7;
+    font-size: 5vmin;
+}
+
+.hide {
+    display: none;
+}
+
+/* History and leaderboard */
+.data-section {
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: #ffffc7;
+    color: #191913;
+    border-radius: 15px;
+    box-shadow: 0 0 10px #0003;
+}
+
+.data-section h2 {
+    margin-bottom: 15px;
+}
+
+.data-section ol,
+.data-section ul {
+    text-align: left;
+    padding-left: 30px;
+}
+
+.data-section li {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Dark mode */
+body.dark-mode {
+    background-color: #17172b;
+    color: #f5a4e5;
+}
+
+body.dark-mode #turn,
+body.dark-mode #total-games {
+    color: white;
+}
+
+body.dark-mode .box {
+    background-color: #292943;
+    color: white;
+}
+
+body.dark-mode .box.x-symbol {
+    color: #ff8066;
+}
+
+body.dark-mode .box.o-symbol {
+    color: #45d5f0;
+}
+
+body.dark-mode .box.winner {
+    background-color: #8df58d;
+    color: #191913;
+}
+
+body.dark-mode .score-card,
+body.dark-mode .data-section {
+    background-color: #292943;
+    color: white;
+}
+
+body.dark-mode .players input {
+    background-color: #292943;
+    color: white;
+}
+
+body.dark-mode .data-section li {
+    border-color: #555;
+}
+
+@media (max-width: 500px) {
+    h1 {
+        font-size: 2rem;
+    }
+
+    .container {
+        height: 45vh;
+    }
+
+    .game {
+        height: 85vmin;
+        width: 85vmin;
+    }
+
+    .box {
+        height: 26vmin;
+        width: 26vmin;
+    }
+
+    .scoreboard {
+        gap: 8px;
+    }
+
+    .score-card {
+        min-width: 75px;
+        padding: 10px;
+    }
+
+    .players {
+        gap: 10px;
+    }
+
+    .players input {
+        width: 120px;
+    }
+}

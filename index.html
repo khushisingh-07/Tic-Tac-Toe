@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="style.css">
+
+    <title>Tic-Tac-Toe Game</title>
+</head>
+<body>
+
+    <div class="msg-container hide">
+        <p id="msg">Winner</p>
+        <button id="new-btn">New Game</button>
+    </div>
+
+    <main>
+        <h1>Tic Tac Toe</h1>
+
+        <div class="controls">
+            <button id="theme-btn">🌙 Dark Mode</button>
+            <button id="sound-btn">🔊 Sound On</button>
+        </div>
+
+        <p id="server-status">Connecting to server...</p>
+
+        <!-- Player Names -->
+        <div class="players">
+            <label>
+                Player O
+                <input id="player-o" type="text"
+                       value="Player O" maxlength="30">
+            </label>
+
+            <label>
+                Player X
+                <input id="player-x" type="text"
+                       value="Player X" maxlength="30">
+            </label>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+            <div class="score-card">
+                <h3>Player O</h3>
+                <p id="o-score">0</p>
+            </div>
+
+            <div class="score-card">
+                <h3>Draws</h3>
+                <p id="draw-score">0</p>
+            </div>
+
+            <div class="score-card">
+                <h3>Player X</h3>
+                <p id="x-score">0</p>
+            </div>
+        </div>
+
+        <p id="total-games">Total Games: 0</p>
+
+        <p id="turn">O's Turn</p>
+
+        <!-- Game Board -->
+        <div class="container">
+            <div class="game">
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+                <button class="box"></button>
+            </div>
+        </div>
+
+        <button id="reset">Reset Game</button>
+
+        <!-- Leaderboard -->
+        <section class="data-section">
+            <h2>🏆 Top Players</h2>
+            <ol id="leaderboard">
+                <li>Loading...</li>
+            </ol>
+        </section>
+
+        <!-- Match History -->
+        <section class="data-section">
+            <h2>📜 Match History</h2>
+            <ul id="history">
+                <li>Loading...</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
