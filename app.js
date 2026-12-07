@@ -1,8 +1,4 @@
 
-// --------------------------------
-// SELECT HTML ELEMENTS
-// --------------------------------
-
 let boxes = document.querySelectorAll(".box");
 let reset = document.querySelector("#reset");
 let newGameBtn = document.querySelector("#new-btn");
@@ -10,32 +6,17 @@ let msgContainer = document.querySelector(".msg-container");
 let msg = document.querySelector("#msg");
 let turn = document.querySelector("#turn");
 
+// New elements
 let themeBtn = document.querySelector("#theme-btn");
 let soundBtn = document.querySelector("#sound-btn");
-
 let oScore = document.querySelector("#o-score");
 let xScore = document.querySelector("#x-score");
 let drawScore = document.querySelector("#draw-score");
-let totalGames = document.querySelector("#total-games");
-
-let playerOInput = document.querySelector("#player-o");
-let playerXInput = document.querySelector("#player-x");
-
-let serverStatus = document.querySelector("#server-status");
-let historyList = document.querySelector("#history");
-let leaderboardList = document.querySelector("#leaderboard");
-
-const API_URL = "/api/games";
 
 let turn0 = true;
 let gameOver = false;
-let soundOn = true;
-let audioContext;
 
-// --------------------------------
-// WINNING PATTERNS
-// --------------------------------
-
+// Winning patterns
 const winPatterns = [
     [0, 1, 2],
     [0, 3, 6],
@@ -44,17 +25,44 @@ const winPatterns = [
     [2, 5, 8],
     [2, 4, 6],
     [3, 4, 5],
-    [6, 7, 8]
+    [6, 7, 8],
 ];
 
-// --------------------------------
+// -----------------------------
+// SCOREBOARD WITH LOCAL STORAGE
+// -----------------------------
+
+let scores = JSON.parse(localStorage.getItem("ticTacToeScores")) || {
+    O: 0,
+    X: 0,
+    draws: 0
+};
+
+const updateScoreboard = () => {
+    oScore.innerText = scores.O;
+    xScore.innerText = scores.X;
+    drawScore.innerText = scores.draws;
+
+    localStorage.setItem(
+        "ticTacToeScores",
+        JSON.stringify(scores)
+    );
+};
+
+updateScoreboard();
+
+// -----------------------------
 // SOUND EFFECTS
-// --------------------------------
+// -----------------------------
+
+let soundOn = true;
+let audioContext;
 
 const playSound = (frequency, duration = 0.15) => {
 
     if (!soundOn) return;
 
+    // Create audio context after a user interaction
     const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
 
@@ -91,19 +99,24 @@ const playSound = (frequency, duration = 0.15) => {
     oscillator.stop(audioContext.currentTime + duration);
 };
 
-const playMoveSound = () => playSound(450, 0.12);
+const playMoveSound = () => {
+    playSound(450, 0.12);
+};
 
 const playWinSound = () => {
     playSound(523, 0.2);
+
     setTimeout(() => playSound(659, 0.2), 150);
     setTimeout(() => playSound(784, 0.3), 300);
 };
 
 const playDrawSound = () => {
     playSound(300, 0.3);
+
     setTimeout(() => playSound(250, 0.3), 200);
 };
 
+// Mute / Unmute
 soundBtn.addEventListener("click", () => {
 
     soundOn = !soundOn;
@@ -112,19 +125,14 @@ soundBtn.addEventListener("click", () => {
         ? "🔊 Sound On"
         : "🔇 Sound Off";
 
-    if (soundOn) playMoveSound();
+    if (soundOn) {
+        playMoveSound();
+    }
 });
 
-// --------------------------------
+// -----------------------------
 // DARK / LIGHT MODE
-// --------------------------------
-
-const savedTheme = localStorage.getItem("ticTacToeTheme");
-
-if (savedTheme === "dark") {
-    document.body.classList.add("dark-mode");
-    themeBtn.innerText = "☀️ Light Mode";
-}
+// -----------------------------
 
 themeBtn.addEventListener("click", () => {
 
@@ -137,217 +145,71 @@ themeBtn.addEventListener("click", () => {
         ? "☀️ Light Mode"
         : "🌙 Dark Mode";
 
-    localStorage.setItem(
-        "ticTacToeTheme",
-        isDark ? "dark" : "light"
-    );
+    localStorage.setItem("ticTacToeTheme", isDark ? "dark" : "light");
 });
 
-// --------------------------------
-// FETCH DATA FROM BACKEND
-// --------------------------------
+// Load saved theme
+if (localStorage.getItem("ticTacToeTheme") === "dark") {
+    document.body.classList.add("dark-mode");
+    themeBtn.innerText = "☀️ Light Mode";
+}
 
-const loadDashboard = async () => {
+// -----------------------------
+// RESET GAME
+// -----------------------------
 
-    try {
+const resetGame = () => {
 
-        const [statsResponse, historyResponse, leaderboardResponse] =
-            await Promise.all([
-                fetch(`${API_URL}/stats`),
-                fetch(API_URL),
-                fetch(`${API_URL}/leaderboard`)
-            ]);
+    turn0 = true;
+    gameOver = false;
 
-        if (
-            !statsResponse.ok ||
-            !historyResponse.ok ||
-            !leaderboardResponse.ok
-        ) {
-            throw new Error("Unable to load game data");
-        }
+    enableBoxes();
 
-        const stats = await statsResponse.json();
-        const history = await historyResponse.json();
-        const leaderboard = await leaderboardResponse.json();
+    msgContainer.classList.add("hide");
 
-        // Update scoreboard
-        oScore.innerText = stats.oWins;
-        xScore.innerText = stats.xWins;
-        drawScore.innerText = stats.draws;
-
-        totalGames.innerText =
-            `Total Games: ${stats.totalGames}`;
-
-        // Update history
-        historyList.innerHTML = "";
-
-        if (history.length === 0) {
-
-            const item = document.createElement("li");
-            item.innerText = "No games played yet.";
-            historyList.appendChild(item);
-
-        } else {
-
-            history.forEach((game) => {
-
-                const item = document.createElement("li");
-
-                let resultText;
-
-                if (game.result === "draw") {
-                    resultText =
-                        `${game.playerO} vs ${game.playerX} - Draw`;
-                } else {
-
-                    const winnerName =
-                        game.winner === "O"
-                            ? game.playerO
-                            : game.playerX;
-
-                    resultText =
-                        `${winnerName} won (${game.winner})`;
-                }
-
-                const date = new Date(game.playedAt)
-                    .toLocaleString();
-
-                item.innerText = `${resultText} | ${date}`;
-
-                historyList.appendChild(item);
-            });
-        }
-
-        // Update leaderboard
-        leaderboardList.innerHTML = "";
-
-        if (leaderboard.length === 0) {
-
-            const item = document.createElement("li");
-            item.innerText = "No winners yet.";
-            leaderboardList.appendChild(item);
-
-        } else {
-
-            leaderboard.forEach((player) => {
-
-                const item = document.createElement("li");
-
-                item.innerText =
-                    `${player._id} - ${player.wins} Wins`;
-
-                leaderboardList.appendChild(item);
-            });
-        }
-
-        serverStatus.innerText = "🟢 Database Connected";
-
-    } catch (error) {
-
-        console.error(error);
-
-        serverStatus.innerText =
-            "🔴 Cannot connect to database. Check backend server.";
-
-    }
+    turn.innerText = "O's Turn";
 };
 
-// --------------------------------
-// SAVE GAME TO DATABASE
-// --------------------------------
-
-const saveGame = async (winner, result) => {
-
-    const gameData = {
-        playerO: playerOInput.value.trim() || "Player O",
-        playerX: playerXInput.value.trim() || "Player X",
-        winner: winner,
-        result: result
-    };
-
-    try {
-
-        serverStatus.innerText = "Saving match...";
-
-        const response = await fetch(API_URL, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify(gameData)
-
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || "Could not save match");
-        }
-
-        serverStatus.innerText = "🟢 Match saved successfully!";
-
-        // Refresh scoreboard, history and leaderboard
-        await loadDashboard();
-
-    } catch (error) {
-
-        console.error(error);
-
-        serverStatus.innerText =
-            "⚠️ Match could not be saved. Check your connection.";
-
-    }
-};
-
-// --------------------------------
+// -----------------------------
 // PLAYER MOVE
-// --------------------------------
+// -----------------------------
 
 boxes.forEach((box) => {
 
     box.addEventListener("click", () => {
 
+        // Stop clicking after game ends
         if (gameOver || box.disabled) return;
 
         let currentPlayer;
 
         if (turn0) {
-
             currentPlayer = "O";
-
             box.innerText = "O";
-            box.classList.add("o-symbol");
-
             turn0 = false;
 
+            box.classList.add("o-symbol");
         } else {
-
             currentPlayer = "X";
-
             box.innerText = "X";
-            box.classList.add("x-symbol");
-
             turn0 = true;
-        }
 
-        box.disabled = true;
+            box.classList.add("x-symbol");
+        }
 
         // Symbol animation
         box.classList.add("animate");
 
-        // Move sound
+        box.disabled = true;
+
+        // Play move sound
         playMoveSound();
 
-        // Update turn
-        const nextPlayer = turn0 ? "O" : "X";
-
-        turn.innerText = `${nextPlayer}'s Turn`;
+        // Update turn indicator
+        turn.innerText = turn0 ? "O's Turn" : "X's Turn";
 
         // Check winner
-        const winnerFound = checkWinner();
+        let winnerFound = checkWinner();
 
         // Check draw
         if (!winnerFound) {
@@ -358,24 +220,24 @@ boxes.forEach((box) => {
 
 });
 
-// --------------------------------
+// -----------------------------
 // DISABLE BOXES
-// --------------------------------
+// -----------------------------
 
 const disableBoxes = () => {
 
-    boxes.forEach((box) => {
+    for (let box of boxes) {
         box.disabled = true;
-    });
+    }
 };
 
-// --------------------------------
+// -----------------------------
 // ENABLE BOXES
-// --------------------------------
+// -----------------------------
 
 const enableBoxes = () => {
 
-    boxes.forEach((box) => {
+    for (let box of boxes) {
 
         box.disabled = false;
         box.innerText = "";
@@ -386,13 +248,12 @@ const enableBoxes = () => {
             "o-symbol",
             "animate"
         );
-
-    });
+    }
 };
 
-// --------------------------------
-// CONFETTI
-// --------------------------------
+// -----------------------------
+// CONFETTI EFFECT
+// -----------------------------
 
 const startConfetti = () => {
 
@@ -409,24 +270,15 @@ const startConfetti = () => {
         spread: 70,
         origin: { x: 0.9, y: 0.6 }
     });
-
 };
 
-// --------------------------------
+// -----------------------------
 // SHOW WINNER
-// --------------------------------
+// -----------------------------
 
 const showWinner = (winner, pattern) => {
 
-    gameOver = true;
-
-    const winnerName =
-        winner === "O"
-            ? playerOInput.value.trim() || "Player O"
-            : playerXInput.value.trim() || "Player X";
-
-    msg.innerText =
-        `Congratulations! ${winnerName} Wins!`;
+    msg.innerText = `Congratulations! Winner is ${winner}`;
 
     msgContainer.classList.remove("hide");
 
@@ -435,22 +287,26 @@ const showWinner = (winner, pattern) => {
         boxes[index].classList.add("winner");
     });
 
-    turn.innerText = `${winnerName} Wins!`;
+    turn.innerText = `${winner} Wins!`;
+
+    gameOver = true;
 
     disableBoxes();
 
-    // Sound and confetti
+    // Update winner score
+    scores[winner]++;
+    updateScoreboard();
+
+    // Play winning sound
     playWinSound();
+
+    // Confetti
     startConfetti();
-
-    // Save result in MongoDB
-    saveGame(winner, "win");
-
 };
 
-// --------------------------------
+// -----------------------------
 // CHECK WINNER
-// --------------------------------
+// -----------------------------
 
 const checkWinner = () => {
 
@@ -481,9 +337,9 @@ const checkWinner = () => {
     return false;
 };
 
-// --------------------------------
+// -----------------------------
 // CHECK DRAW
-// --------------------------------
+// -----------------------------
 
 const checkDraw = () => {
 
@@ -499,44 +355,29 @@ const checkDraw = () => {
 
     if (isDraw) {
 
-        gameOver = true;
-
         msg.innerText = "It's a Draw!";
 
         msgContainer.classList.remove("hide");
 
         turn.innerText = "Game Over!";
 
-        disableBoxes();
+        gameOver = true;
 
+        // Update draw score
+        scores.draws++;
+        updateScoreboard();
+
+        // Draw sound
         playDrawSound();
 
-        // Save draw in MongoDB
-        saveGame(null, "draw");
+        disableBoxes();
     }
 };
 
-// --------------------------------
-// RESET GAME
-// --------------------------------
-
-const resetGame = () => {
-
-    turn0 = true;
-    gameOver = false;
-
-    enableBoxes();
-
-    msgContainer.classList.add("hide");
-
-    turn.innerText = "O's Turn";
-};
+// -----------------------------
+// BUTTON EVENTS
+// -----------------------------
 
 newGameBtn.addEventListener("click", resetGame);
 reset.addEventListener("click", resetGame);
 
-// --------------------------------
-// INITIALIZE APPLICATION
-// --------------------------------
-
-loadDashboard();
